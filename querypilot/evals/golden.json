@@ -1,0 +1,838 @@
+[
+  {
+    "id": 1,
+    "difficulty": "easy",
+    "question": "How many customers do we have?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT COUNT(*) AS customer_count FROM customers",
+    "expected_columns": [
+      "customer_count"
+    ],
+    "expected_rows": [
+      [
+        90
+      ]
+    ]
+  },
+  {
+    "id": 2,
+    "difficulty": "easy",
+    "question": "How many products are discontinued?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT COUNT(*) FROM products WHERE discontinued = 1",
+    "expected_columns": [
+      "COUNT(*)"
+    ],
+    "expected_rows": [
+      [
+        9
+      ]
+    ]
+  },
+  {
+    "id": 3,
+    "difficulty": "easy",
+    "question": "How many orders were placed in 2025?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT COUNT(*) FROM orders WHERE strftime('%Y', order_date) = '2025'",
+    "expected_columns": [
+      "COUNT(*)"
+    ],
+    "expected_rows": [
+      [
+        1756
+      ]
+    ]
+  },
+  {
+    "id": 4,
+    "difficulty": "easy",
+    "question": "What is the average unit price of our products?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT ROUND(AVG(unit_price), 2) FROM products",
+    "expected_columns": [
+      "ROUND(AVG(unit_price), 2)"
+    ],
+    "expected_rows": [
+      [
+        10.9
+      ]
+    ]
+  },
+  {
+    "id": 5,
+    "difficulty": "easy",
+    "question": "How many employees work in each region?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT region, COUNT(*) AS employee_count FROM employees GROUP BY region",
+    "expected_columns": [
+      "region",
+      "employee_count"
+    ],
+    "expected_rows": [
+      [
+        "Asia-Pacific",
+        2
+      ],
+      [
+        "Europe",
+        3
+      ],
+      [
+        "Latin America",
+        1
+      ],
+      [
+        "North America",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 6,
+    "difficulty": "easy",
+    "question": "How many orders are in each status?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status",
+    "expected_columns": [
+      "status",
+      "order_count"
+    ],
+    "expected_rows": [
+      [
+        "Cancelled",
+        175
+      ],
+      [
+        "Delivered",
+        2726
+      ],
+      [
+        "Processing",
+        37
+      ],
+      [
+        "Returned",
+        154
+      ],
+      [
+        "Shipped",
+        69
+      ]
+    ]
+  },
+  {
+    "id": 7,
+    "difficulty": "easy",
+    "question": "How many customers are in each segment?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT segment, COUNT(*) AS customer_count FROM customers GROUP BY segment",
+    "expected_columns": [
+      "segment",
+      "customer_count"
+    ],
+    "expected_rows": [
+      [
+        "Online",
+        15
+      ],
+      [
+        "Restaurant",
+        18
+      ],
+      [
+        "Retail",
+        33
+      ],
+      [
+        "Wholesale",
+        24
+      ]
+    ]
+  },
+  {
+    "id": 8,
+    "difficulty": "easy",
+    "question": "How many active (not discontinued) products are out of stock?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT COUNT(*) FROM products WHERE discontinued = 0 AND units_in_stock = 0",
+    "expected_columns": [
+      "COUNT(*)"
+    ],
+    "expected_rows": [
+      [
+        18
+      ]
+    ]
+  },
+  {
+    "id": 9,
+    "difficulty": "medium",
+    "question": "What was our total revenue in 2025?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' AND strftime('%Y', o.order_date) = '2025'",
+    "expected_columns": [
+      "ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2)"
+    ],
+    "expected_rows": [
+      [
+        638361.58
+      ]
+    ]
+  },
+  {
+    "id": 10,
+    "difficulty": "medium",
+    "question": "Who are our top 5 customers by total revenue?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT c.company_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' GROUP BY c.customer_id ORDER BY revenue DESC LIMIT 5",
+    "expected_columns": [
+      "company_name",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "Prime Grocers",
+        139548.16
+      ],
+      [
+        "Metro Deli",
+        81174.42
+      ],
+      [
+        "Metro Market",
+        46969.84
+      ],
+      [
+        "Sunny Traders",
+        43117.72
+      ],
+      [
+        "Urban Market",
+        41761.5
+      ]
+    ]
+  },
+  {
+    "id": 11,
+    "difficulty": "medium",
+    "question": "What is the total revenue by product category?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT cat.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM categories cat JOIN products p ON p.category_id = cat.category_id JOIN order_items oi ON oi.product_id = p.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'Cancelled' GROUP BY cat.category_id",
+    "expected_columns": [
+      "category_name",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "Beverages",
+        72292.51
+      ],
+      [
+        "Dairy",
+        118812.41
+      ],
+      [
+        "Bakery",
+        76271.16
+      ],
+      [
+        "Snacks",
+        104864.07
+      ],
+      [
+        "Produce",
+        52292.79
+      ],
+      [
+        "Seafood",
+        331018.67
+      ],
+      [
+        "Meat & Poultry",
+        318823.81
+      ],
+      [
+        "Pantry",
+        74885.8
+      ]
+    ]
+  },
+  {
+    "id": 12,
+    "difficulty": "medium",
+    "question": "Show monthly revenue for 2025.",
+    "follow_up_of": null,
+    "gold_sql": "SELECT strftime('%Y-%m', o.order_date) AS month, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' AND strftime('%Y', o.order_date) = '2025' GROUP BY month ORDER BY month",
+    "expected_columns": [
+      "month",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "2025-01",
+        46519.29
+      ],
+      [
+        "2025-02",
+        43478.25
+      ],
+      [
+        "2025-03",
+        53213.88
+      ],
+      [
+        "2025-04",
+        48558.8
+      ],
+      [
+        "2025-05",
+        48951.13
+      ],
+      [
+        "2025-06",
+        55327.49
+      ],
+      [
+        "2025-07",
+        64855.61
+      ],
+      [
+        "2025-08",
+        52765.62
+      ],
+      [
+        "2025-09",
+        42675.92
+      ],
+      [
+        "2025-10",
+        47995.23
+      ],
+      [
+        "2025-11",
+        68790.19
+      ],
+      [
+        "2025-12",
+        65230.16
+      ]
+    ]
+  },
+  {
+    "id": 13,
+    "difficulty": "medium",
+    "question": "Which country has the most customers?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT country, COUNT(*) AS customer_count FROM customers GROUP BY country ORDER BY customer_count DESC LIMIT 1",
+    "expected_columns": [
+      "country",
+      "customer_count"
+    ],
+    "expected_rows": [
+      [
+        "USA",
+        21
+      ]
+    ]
+  },
+  {
+    "id": 14,
+    "difficulty": "medium",
+    "question": "What is our average order value?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) / COUNT(DISTINCT o.order_id), 2) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled'",
+    "expected_columns": [
+      "ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) / COUNT(DISTINCT o.order_id), 2)"
+    ],
+    "expected_rows": [
+      [
+        384.88
+      ]
+    ]
+  },
+  {
+    "id": 15,
+    "difficulty": "medium",
+    "question": "Which 3 products have sold the most units?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT p.product_name, SUM(oi.quantity) AS units_sold FROM products p JOIN order_items oi ON oi.product_id = p.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'Cancelled' GROUP BY p.product_id ORDER BY units_sold DESC LIMIT 3",
+    "expected_columns": [
+      "product_name",
+      "units_sold"
+    ],
+    "expected_rows": [
+      [
+        "Heritage Carrots",
+        2289
+      ],
+      [
+        "Evergreen Beef Ribeye",
+        2158
+      ],
+      [
+        "Heritage Dark Chocolate",
+        2092
+      ]
+    ]
+  },
+  {
+    "id": 16,
+    "difficulty": "medium",
+    "question": "Which 5 ship countries have the highest total shipping cost?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT ship_country, ROUND(SUM(shipping_cost), 2) AS total_shipping FROM orders GROUP BY ship_country ORDER BY total_shipping DESC LIMIT 5",
+    "expected_columns": [
+      "ship_country",
+      "total_shipping"
+    ],
+    "expected_rows": [
+      [
+        "UK",
+        12038.57
+      ],
+      [
+        "USA",
+        9917.82
+      ],
+      [
+        "Canada",
+        8126.63
+      ],
+      [
+        "Germany",
+        6599.03
+      ],
+      [
+        "France",
+        6521.36
+      ]
+    ]
+  },
+  {
+    "id": 17,
+    "difficulty": "medium",
+    "question": "How many orders did each employee handle?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT e.name, COUNT(*) AS order_count FROM employees e JOIN orders o ON o.employee_id = e.employee_id GROUP BY e.employee_id ORDER BY order_count DESC",
+    "expected_columns": [
+      "name",
+      "order_count"
+    ],
+    "expected_rows": [
+      [
+        "Sofia Rossi",
+        585
+      ],
+      [
+        "Liam O'Connor",
+        585
+      ],
+      [
+        "Hans Becker",
+        523
+      ],
+      [
+        "Noah Williams",
+        356
+      ],
+      [
+        "Olivia Brown",
+        338
+      ],
+      [
+        "Emma Johnson",
+        321
+      ],
+      [
+        "Mateo Silva",
+        204
+      ],
+      [
+        "Aisha Khan",
+        132
+      ],
+      [
+        "Priya Sharma",
+        117
+      ]
+    ]
+  },
+  {
+    "id": 18,
+    "difficulty": "medium",
+    "question": "What was the month with the highest revenue in 2025?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT strftime('%Y-%m', o.order_date) AS month, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' AND strftime('%Y', o.order_date) = '2025' GROUP BY month ORDER BY revenue DESC LIMIT 1",
+    "expected_columns": [
+      "month",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "2025-11",
+        68790.19
+      ]
+    ]
+  },
+  {
+    "id": 19,
+    "difficulty": "hard",
+    "question": "What was the year-over-year revenue growth percentage from 2024 to 2025?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT ROUND((SUM(CASE WHEN strftime('%Y', o.order_date)='2025' THEN oi.quantity*oi.unit_price*(1-oi.discount) END) - SUM(CASE WHEN strftime('%Y', o.order_date)='2024' THEN oi.quantity*oi.unit_price*(1-oi.discount) END)) * 100.0 / SUM(CASE WHEN strftime('%Y', o.order_date)='2024' THEN oi.quantity*oi.unit_price*(1-oi.discount) END), 2) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled'",
+    "expected_columns": [
+      "ROUND((SUM(CASE WHEN strftime('%Y', o.order_date)='2025' THEN oi.quantity*oi.unit_price*(1-oi.discount) END) - SUM(CASE WHEN strftime('%Y', o.order_date)='2024' THEN oi.quantity*oi.unit_price*(1-oi.discount) END)) * 100.0 / SUM(CASE WHEN strftime('%Y', o.order_date)='2024' THEN oi.quantity*oi.unit_price*(1-oi.discount) END), 2)"
+    ],
+    "expected_rows": [
+      [
+        24.95
+      ]
+    ]
+  },
+  {
+    "id": 20,
+    "difficulty": "hard",
+    "question": "How many customers ordered in 2024 but placed no orders in 2025?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT COUNT(*) FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND strftime('%Y', o.order_date)='2024') AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND strftime('%Y', o.order_date)='2025')",
+    "expected_columns": [
+      "COUNT(*)"
+    ],
+    "expected_rows": [
+      [
+        12
+      ]
+    ]
+  },
+  {
+    "id": 21,
+    "difficulty": "hard",
+    "question": "Which product category had the highest revenue in each year?",
+    "follow_up_of": null,
+    "gold_sql": "WITH r AS (SELECT strftime('%Y', o.order_date) AS year, cat.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id JOIN categories cat ON cat.category_id = p.category_id WHERE o.status <> 'Cancelled' GROUP BY year, cat.category_id), k AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY revenue DESC) AS rn FROM r) SELECT year, category_name, revenue FROM k WHERE rn = 1 ORDER BY year",
+    "expected_columns": [
+      "year",
+      "category_name",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "2024",
+        "Seafood",
+        152116.78
+      ],
+      [
+        "2025",
+        "Meat & Poultry",
+        186236.84
+      ]
+    ]
+  },
+  {
+    "id": 22,
+    "difficulty": "hard",
+    "question": "What is the average discount percentage per line item for each category?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT cat.category_name, ROUND(AVG(oi.discount) * 100, 2) AS avg_discount_pct FROM categories cat JOIN products p ON p.category_id = cat.category_id JOIN order_items oi ON oi.product_id = p.product_id GROUP BY cat.category_id",
+    "expected_columns": [
+      "category_name",
+      "avg_discount_pct"
+    ],
+    "expected_rows": [
+      [
+        "Beverages",
+        4.98
+      ],
+      [
+        "Dairy",
+        5.16
+      ],
+      [
+        "Bakery",
+        4.96
+      ],
+      [
+        "Snacks",
+        5.08
+      ],
+      [
+        "Produce",
+        5.23
+      ],
+      [
+        "Seafood",
+        4.64
+      ],
+      [
+        "Meat & Poultry",
+        5.05
+      ],
+      [
+        "Pantry",
+        5.0
+      ]
+    ]
+  },
+  {
+    "id": 23,
+    "difficulty": "hard",
+    "question": "Who are the top 3 customers by revenue in Germany?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT c.company_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' AND c.country = 'Germany' GROUP BY c.customer_id ORDER BY revenue DESC LIMIT 3",
+    "expected_columns": [
+      "company_name",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "Bright Supply",
+        22640.65
+      ],
+      [
+        "Green Traders",
+        16743.4
+      ],
+      [
+        "Prime Bistro",
+        13386.7
+      ]
+    ]
+  },
+  {
+    "id": 24,
+    "difficulty": "hard",
+    "question": "What percentage of total revenue comes from our top 10 customers?",
+    "follow_up_of": null,
+    "gold_sql": "WITH cr AS (SELECT c.customer_id, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS rev FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' GROUP BY c.customer_id) SELECT ROUND((SELECT SUM(rev) FROM (SELECT rev FROM cr ORDER BY rev DESC LIMIT 10)) * 100.0 / (SELECT SUM(rev) FROM cr), 2)",
+    "expected_columns": [
+      "ROUND((SELECT SUM(rev) FROM (SELECT rev FROM cr ORDER BY rev DESC LIMIT 10)) * 100.0 / (SELECT SUM(rev) FROM cr), 2)"
+    ],
+    "expected_rows": [
+      [
+        43.46
+      ]
+    ]
+  },
+  {
+    "id": 25,
+    "difficulty": "hard",
+    "question": "Which products have never been ordered?",
+    "follow_up_of": null,
+    "gold_sql": "SELECT p.product_name FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.product_id)",
+    "expected_columns": [
+      "product_name"
+    ],
+    "expected_rows": [
+      [
+        "Alpine Black Lentils"
+      ],
+      [
+        "Coastal Maple Syrup"
+      ],
+      [
+        "Heritage Soy Sauce"
+      ],
+      [
+        "Evergreen Chickpeas"
+      ]
+    ]
+  },
+  {
+    "id": 26,
+    "difficulty": "followup",
+    "question": "Now show only 2024.",
+    "follow_up_of": 11,
+    "gold_sql": "SELECT cat.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM categories cat JOIN products p ON p.category_id = cat.category_id JOIN order_items oi ON oi.product_id = p.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'Cancelled' AND strftime('%Y', o.order_date) = '2024' GROUP BY cat.category_id",
+    "expected_columns": [
+      "category_name",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "Beverages",
+        32284.05
+      ],
+      [
+        "Dairy",
+        52618.24
+      ],
+      [
+        "Bakery",
+        34469.92
+      ],
+      [
+        "Snacks",
+        48544.16
+      ],
+      [
+        "Produce",
+        23510.89
+      ],
+      [
+        "Seafood",
+        152116.78
+      ],
+      [
+        "Meat & Poultry",
+        132586.97
+      ],
+      [
+        "Pantry",
+        34768.64
+      ]
+    ]
+  },
+  {
+    "id": 27,
+    "difficulty": "followup",
+    "question": "What about just 2025?",
+    "follow_up_of": 10,
+    "gold_sql": "SELECT c.company_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' AND strftime('%Y', o.order_date) = '2025' GROUP BY c.customer_id ORDER BY revenue DESC LIMIT 5",
+    "expected_columns": [
+      "company_name",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "Prime Grocers",
+        87959.04
+      ],
+      [
+        "Metro Deli",
+        50276.08
+      ],
+      [
+        "Metro Market",
+        26286.57
+      ],
+      [
+        "Urban Market",
+        24535.84
+      ],
+      [
+        "Sunny Traders",
+        23085.63
+      ]
+    ]
+  },
+  {
+    "id": 28,
+    "difficulty": "followup",
+    "question": "And the same for 2024?",
+    "follow_up_of": 12,
+    "gold_sql": "SELECT strftime('%Y-%m', o.order_date) AS month, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' AND strftime('%Y', o.order_date) = '2024' GROUP BY month ORDER BY month",
+    "expected_columns": [
+      "month",
+      "revenue"
+    ],
+    "expected_rows": [
+      [
+        "2024-01",
+        39638.57
+      ],
+      [
+        "2024-02",
+        40186.36
+      ],
+      [
+        "2024-03",
+        42634.19
+      ],
+      [
+        "2024-04",
+        45238.07
+      ],
+      [
+        "2024-05",
+        40732.4
+      ],
+      [
+        "2024-06",
+        48687.36
+      ],
+      [
+        "2024-07",
+        36835.24
+      ],
+      [
+        "2024-08",
+        44475.52
+      ],
+      [
+        "2024-09",
+        30840.37
+      ],
+      [
+        "2024-10",
+        33643.39
+      ],
+      [
+        "2024-11",
+        53392.53
+      ],
+      [
+        "2024-12",
+        54595.65
+      ]
+    ]
+  },
+  {
+    "id": 29,
+    "difficulty": "followup",
+    "question": "Now show only the top 3.",
+    "follow_up_of": 17,
+    "gold_sql": "SELECT e.name, COUNT(*) AS order_count FROM employees e JOIN orders o ON o.employee_id = e.employee_id GROUP BY e.employee_id ORDER BY order_count DESC LIMIT 3",
+    "expected_columns": [
+      "name",
+      "order_count"
+    ],
+    "expected_rows": [
+      [
+        "Sofia Rossi",
+        585
+      ],
+      [
+        "Liam O'Connor",
+        585
+      ],
+      [
+        "Hans Becker",
+        523
+      ]
+    ]
+  },
+  {
+    "id": 30,
+    "difficulty": "followup",
+    "question": "Only count orders from 2025.",
+    "follow_up_of": 6,
+    "gold_sql": "SELECT status, COUNT(*) AS order_count FROM orders WHERE strftime('%Y', order_date) = '2025' GROUP BY status",
+    "expected_columns": [
+      "status",
+      "order_count"
+    ],
+    "expected_rows": [
+      [
+        "Cancelled",
+        87
+      ],
+      [
+        "Delivered",
+        1482
+      ],
+      [
+        "Processing",
+        37
+      ],
+      [
+        "Returned",
+        81
+      ],
+      [
+        "Shipped",
+        69
+      ]
+    ]
+  }
+]
